@@ -4,15 +4,13 @@ import os
 import re
 from datetime import datetime
 from typing import List, Dict, Any
-from datetime import datetime  # Добавьте эту строку в начало файла, если её нет
+from datetime import datetime  
 
 
 DATA_DIR = "data"
 
-# Создаем папку data если её нет
 os.makedirs(DATA_DIR, exist_ok=True)
 
-# ========== РАБОТА С JSON ==========
 
 def load_json(filename: str, default: Any = None) -> Any:
     """Загрузка данных из JSON файла"""
@@ -40,7 +38,6 @@ def save_json(filename: str, data: Any) -> None:
     with open(path, "w", encoding="utf-8") as f:
         json.dump(data, f, indent=4, ensure_ascii=False)
 
-# ========== РАБОТА С ПОЛЬЗОВАТЕЛЯМИ ==========
 
 def init_users_csv():
     """Инициализация CSV файла"""
@@ -55,13 +52,11 @@ def add_user(user_id: int, username: str = "", first_name: str = "") -> bool:
     init_users_csv()
     path = os.path.join(DATA_DIR, "users.csv")
     
-    # Проверяем есть ли уже такой пользователь
     users = get_all_users()
     for user in users:
         if str(user['user_id']) == str(user_id):
             return False
     
-    # Добавляем нового пользователя
     with open(path, "a", encoding="utf-8", newline='') as f:
         writer = csv.writer(f)
         writer.writerow([user_id, username or "", first_name or "", datetime.now().strftime("%Y-%m-%d %H:%M:%S")])
@@ -94,7 +89,6 @@ def count_users() -> int:
     """Количество пользователей"""
     return len(get_all_users())
 
-# ========== РАБОТА СО СПОНСОРАМИ ==========
 
 def get_sponsors() -> List[Dict]:
     """Получение списка спонсоров"""
@@ -114,7 +108,6 @@ def add_sponsor(name: str, url: str) -> bool:
     
     sponsors = get_sponsors()
     
-    # Проверяем нет ли уже такого спонсора
     for s in sponsors:
         if s['url'] == url or s['name'].lower() == name.lower():
             return False
@@ -176,7 +169,6 @@ def extract_username(url: str) -> str:
     
     return ""
 
-# ========== РАБОТА С РАССЫЛКАМИ ==========
 
 def save_broadcast(broadcast_data: Dict) -> int:
     """Сохранение рассылки в историю"""
@@ -203,7 +195,6 @@ def count_broadcasts() -> int:
     """Количество рассылок"""
     return len(get_broadcasts())
 
-# ========== СТАТИСТИКА ==========
 
 def get_statistics() -> Dict:
     """Получение общей статистики"""
@@ -221,7 +212,6 @@ def get_statistics() -> Dict:
     
     return stats
 
-# ========== ПРОВЕРКА ПОДПИСКИ ==========
 
 async def check_subscription(bot, user_id: int, sponsors: List[Dict]) -> bool:
     """Проверка подписки на всех спонсоров"""

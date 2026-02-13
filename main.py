@@ -1,6 +1,6 @@
 import asyncio
 import logging
-from datetime import datetime  # ЭТА СТРОКА ВАЖНА!
+from datetime import datetime  
 from aiogram import Bot, Dispatcher, F
 from aiogram.filters import Command
 from aiogram.types import Message, CallbackQuery, InlineKeyboardMarkup, InlineKeyboardButton
@@ -11,16 +11,13 @@ from aiogram.fsm.storage.memory import MemoryStorage
 from api_token import API_TOKEN, ADMINS
 import helper
 import keyboards
-# Настройка логирования
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
-# Инициализация бота и диспетчера
 bot = Bot(token=API_TOKEN)
 storage = MemoryStorage()
 dp = Dispatcher(storage=storage)
 
-# ========== СОСТОЯНИЯ FSM ==========
 
 class AdminStates(StatesGroup):
     """Состояния для админ-панели"""
@@ -42,7 +39,6 @@ class BroadcastData:
         self.button_text = None
         self.button_url = None
 
-# ========== ПРОВЕРКА ПОДПИСКИ ==========
 
 async def check_user_subscription(user_id: int) -> bool:
     """Проверка подписки пользователя на спонсоров"""
@@ -67,7 +63,6 @@ async def check_user_subscription(user_id: int) -> bool:
     
     return True
 
-# ========== КОМАНДА СТАРТ ==========
 
 @dp.message(Command("start"))
 async def cmd_start(message: Message):
@@ -83,7 +78,6 @@ async def cmd_start(message: Message):
     else:
         await message.answer("🎯 Главное меню", reply_markup=keyboards.user_menu())
 
-# ========== ПРОВЕРКА ПОДПИСКИ (CALLBACK) ==========
 
 @dp.callback_query(F.data == "check_subscription")
 async def callback_check_subscription(call: CallbackQuery):
@@ -102,7 +96,6 @@ async def callback_check_subscription(call: CallbackQuery):
             reply_markup=keyboards.sponsors_inline_keyboard(sponsors)
         )
 
-# ========== ОБРАБОТКА СООБЩЕНИЙ ПОЛЬЗОВАТЕЛЯ ==========
 
 @dp.message(F.text == "📚 О боте")
 async def about_bot(message: Message):
@@ -212,7 +205,6 @@ async def show_sponsors(message: Message):
     else:
         await message.answer("Пока нет спонсоров 🙁", reply_markup=keyboards.user_menu())
 
-# ========== АДМИН ПАНЕЛЬ ==========
 
 @dp.message(Command("admin"))
 async def cmd_admin(message: Message, state: FSMContext):
@@ -228,7 +220,6 @@ async def cmd_admin(message: Message, state: FSMContext):
         reply_markup=keyboards.admin_menu()
     )
 
-# ========== ДОБАВЛЕНИЕ СПОНСОРА ==========
 
 @dp.message(F.text == "➕ ДОБАВИТЬ СПОНСОРА")
 async def add_sponsor_start(message: Message, state: FSMContext):
@@ -301,7 +292,6 @@ async def add_sponsor_url(message: Message, state: FSMContext):
     
     await state.clear()
 
-# ========== УДАЛЕНИЕ СПОНСОРА ==========
 
 @dp.message(F.text == "❌ УДАЛИТЬ СПОНСОРА")
 async def remove_sponsor_start(message: Message, state: FSMContext):
@@ -344,7 +334,6 @@ async def remove_sponsor_process(message: Message, state: FSMContext):
     
     await state.clear()
 
-# ========== СОЗДАНИЕ РАССЫЛКИ ==========
 
 @dp.message(F.text == "📢 СОЗДАТЬ РАССЫЛКУ")
 async def broadcast_start(message: Message, state: FSMContext):
@@ -374,7 +363,6 @@ async def broadcast_content(message: Message, state: FSMContext):
     data = await state.get_data()
     broadcast = data.get('broadcast', BroadcastData())
     
-    # Определяем тип контента
     if message.photo:
         broadcast.type = 'photo'
         broadcast.content = message.photo[-1].file_id
@@ -484,7 +472,6 @@ async def show_broadcast_preview(message: Message, state: FSMContext):
     if broadcast.caption:
         preview_text += f"Описание: {broadcast.caption}\n"
     
-    # ИНФОРМАЦИЯ О КНОПКЕ
     if broadcast.button_text and broadcast.button_url:
         preview_text += f"\n🔘 <b>Кнопка:</b> {broadcast.button_text}\n"
         preview_text += f"🔗 <b>Ссылка:</b> {broadcast.button_url}\n"
@@ -505,14 +492,12 @@ async def test_button(message: Message):
     """Тестовая команда для проверки кнопки"""
     from aiogram.types import InlineKeyboardMarkup, InlineKeyboardButton
     
-    # Создаем кнопку
     keyboard = InlineKeyboardMarkup(
         inline_keyboard=[
             [InlineKeyboardButton(text="🔗 ТЕСТОВАЯ КНОПКА", url="https://t.me/telegram")]
         ]
     )
     
-    # Отправляем сообщение с кнопкой
     await message.answer(
         "Это тестовое сообщение с кнопкой!\n\nЕсли вы видите кнопку ниже - всё работает ✅",
         reply_markup=keyboard
@@ -548,20 +533,16 @@ async def broadcast_confirm(message: Message, state: FSMContext):
         sent = 0
         failed = 0
         
-        # СОЗДАЕМ КНОПКУ если есть текст и ссылка
         reply_markup = None
         if broadcast.button_text and broadcast.button_url:
             from aiogram.types import InlineKeyboardMarkup, InlineKeyboardButton
-            # Создаем клавиатуру с одной кнопкой
             keyboard = [
                 [InlineKeyboardButton(text=broadcast.button_text, url=broadcast.button_url)]
             ]
             reply_markup = InlineKeyboardMarkup(inline_keyboard=keyboard)
             
-            # Логируем для отладки
             logger.info(f"Создана кнопка: {broadcast.button_text} - {broadcast.button_url}")
         
-        # Отправляем каждому пользователю
         for user_id in users:
             try:
                 if broadcast.type == 'text':
@@ -569,7 +550,7 @@ async def broadcast_confirm(message: Message, state: FSMContext):
                         chat_id=user_id,
                         text=broadcast.content,
                         parse_mode="HTML",
-                        reply_markup=reply_markup  # Кнопка добавляется сюда
+                        reply_markup=reply_markup  
                     )
                 elif broadcast.type == 'photo':
                     await bot.send_photo(
@@ -577,7 +558,7 @@ async def broadcast_confirm(message: Message, state: FSMContext):
                         photo=broadcast.content,
                         caption=broadcast.caption,
                         parse_mode="HTML",
-                        reply_markup=reply_markup  # Кнопка добавляется сюда
+                        reply_markup=reply_markup  
                     )
                 elif broadcast.type == 'video':
                     await bot.send_video(
@@ -585,7 +566,7 @@ async def broadcast_confirm(message: Message, state: FSMContext):
                         video=broadcast.content,
                         caption=broadcast.caption,
                         parse_mode="HTML",
-                        reply_markup=reply_markup  # Кнопка добавляется сюда
+                        reply_markup=reply_markup  
                     )
                 elif broadcast.type == 'document':
                     await bot.send_document(
@@ -593,7 +574,7 @@ async def broadcast_confirm(message: Message, state: FSMContext):
                         document=broadcast.content,
                         caption=broadcast.caption,
                         parse_mode="HTML",
-                        reply_markup=reply_markup  # Кнопка добавляется сюда
+                        reply_markup=reply_markup  
                     )
                 elif broadcast.type == 'voice':
                     await bot.send_voice(
@@ -601,7 +582,7 @@ async def broadcast_confirm(message: Message, state: FSMContext):
                         voice=broadcast.content,
                         caption=broadcast.caption,
                         parse_mode="HTML",
-                        reply_markup=reply_markup  # Кнопка добавляется сюда
+                        reply_markup=reply_markup  
                     )
                 sent += 1
                 logger.info(f"Отправлено пользователю {user_id}")
@@ -609,7 +590,6 @@ async def broadcast_confirm(message: Message, state: FSMContext):
                 logger.error(f"Ошибка отправки пользователю {user_id}: {e}")
                 failed += 1
         
-        # Сохраняем рассылку в историю
         broadcast_dict = {
             'type': broadcast.type,
             'content': broadcast.content,
@@ -622,7 +602,6 @@ async def broadcast_confirm(message: Message, state: FSMContext):
         }
         helper.save_broadcast(broadcast_dict)
         
-        # Отправляем отчет админу
         report = f"✅ <b>Рассылка завершена!</b>\n\n"
         report += f"📨 Отправлено: <b>{sent}</b>\n"
         report += f"❌ Ошибок: <b>{failed}</b>\n"
@@ -641,7 +620,6 @@ async def broadcast_confirm(message: Message, state: FSMContext):
         
         await state.clear()
 
-# ========== СТАТИСТИКА ==========
 
 @dp.message(F.text == "📊 СТАТИСТИКА")
 async def show_statistics(message: Message):
@@ -665,12 +643,11 @@ async def show_statistics(message: Message):
     
     if stats['users_list']:
         stat_text += "\n📋 <b>Последние пользователи:</b>\n"
-        for u in stats['users_list'][-5:]:  # Показываем последних 5
+        for u in stats['users_list'][-5:]:  
             stat_text += f"• {u}\n"
     
     await message.answer(stat_text, parse_mode="HTML", reply_markup=keyboards.admin_menu())
 
-# ========== ВЫХОД ИЗ АДМИНКИ ==========
 
 @dp.message(F.text == "🚪 ВЫЙТИ ИЗ АДМИНКИ")
 async def exit_admin(message: Message, state: FSMContext):
@@ -684,7 +661,7 @@ async def exit_admin(message: Message, state: FSMContext):
         reply_markup=keyboards.user_menu()
     )
 
-# ========== ОБРАБОТКА НЕИЗВЕСТНЫХ КОМАНД ==========
+
 
 @dp.message()
 async def unknown_message(message: Message):

@@ -1,7 +1,6 @@
 from aiogram.types import ReplyKeyboardMarkup, KeyboardButton, InlineKeyboardMarkup, InlineKeyboardButton
 from aiogram.utils.keyboard import ReplyKeyboardBuilder, InlineKeyboardBuilder
 
-# ========== КЛАВИАТУРЫ ДЛЯ ПОЛЬЗОВАТЕЛЯ ==========
 
 def user_menu():
     """Главное меню пользователя"""
@@ -12,7 +11,6 @@ def user_menu():
     builder.adjust(2)
     return builder.as_markup(resize_keyboard=True)
 
-# ========== КЛАВИАТУРЫ ДЛЯ АДМИНА ==========
 
 def admin_menu():
     """Главное меню администратора"""
@@ -54,7 +52,6 @@ def sponsors_list_keyboard(sponsors):
     builder.adjust(1)
     return builder.as_markup(resize_keyboard=True)
 
-# ========== INLINE КЛАВИАТУРЫ ==========
 
 def sponsors_inline_keyboard(sponsors):
     """Inline клавиатура со спонсорами"""
