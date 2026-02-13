@@ -702,7 +702,7 @@ async def unknown_message(message: Message):
             reply_markup=keyboards.user_menu()
         )
 
-# ========== ЗАПУСК БОТА ==========
+
 
 async def main():
     """Главная функция запуска бота"""
