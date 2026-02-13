@@ -1,0 +1,10 @@
+venv/
+.venv/
+env/
+data/
+.csv
+.json
+api_token.py
+config.py
+__pycache__/
+.vscode/
